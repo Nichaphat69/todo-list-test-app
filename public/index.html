@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TODO LIST</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #0A0A0F;
+  --bg2:      #12121A;
+  --bg3:      #1A1A26;
+  --bg4:      #22223A;
+  --border:   rgba(255,255,255,0.08);
+  --border2:  rgba(255,255,255,0.14);
+  --text:     #F0F0F8;
+  --text2:    #9090B0;
+  --text3:    #5A5A7A;
+  --accent:   #7C6AFF;
+  --accent2:  #5748D4;
+  --success:  #22C55E;
+  --warning:  #F59E0B;
+  --danger:   #EF4444;
+  --info:     #3B82F6;
+  --radius:   12px;
+  --radius2:  8px;
+  --mono:     'IBM Plex Mono', monospace;
+}
+[data-theme="light"] {
+  --bg:       #F5F5FA;
+  --bg2:      #FFFFFF;
+  --bg3:      #EEEEF6;
+  --bg4:      #E2E2EE;
+  --border:   rgba(0,0,0,0.08);
+  --border2:  rgba(0,0,0,0.14);
+  --text:     #111120;
+  --text2:    #555570;
+  --text3:    #9090AA;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Sarabun', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 15px;
+  line-height: 1.6;
+}
+ 
+/* ── LAYOUT ── */
+.app { display: flex; height: 100vh; overflow: hidden; }
+.sidebar {
+  width: 260px; min-width: 260px;
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  overflow-y: auto; overflow-x: hidden;
+  transition: width .3s;
+}
+.sidebar.collapsed { width: 64px; min-width: 64px; }
+.main { flex: 1; overflow-y: auto; overflow-x: hidden; }
+ 
+/* ── SIDEBAR ── */
+.logo {
+  display: flex; align-items: center; gap: 10px;
+  padding: 20px 18px; border-bottom: 1px solid var(--border);
+  font-weight: 700; font-size: 18px; color: var(--accent);
+  white-space: nowrap; overflow: hidden;
+}
+.logo-icon {
+  width: 32px; height: 32px; border-radius: 8px;
+  background: linear-gradient(135deg, var(--accent), #A78BFA);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; flex-shrink: 0; color: #fff;
+}
+.nav { padding: 12px 0; flex: 1; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 18px; cursor: pointer;
+  color: var(--text2); font-size: 14px; font-weight: 500;
+  border-radius: 0; transition: all .15s;
+  white-space: nowrap; overflow: hidden;
+  position: relative;
+}
+.nav-item:hover { background: var(--bg3); color: var(--text); }
+.nav-item.active {
+  background: rgba(124,106,255,0.12);
+  color: var(--accent);
+  border-right: 2px solid var(--accent);
+}
+.nav-icon { width: 20px; height: 20px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+.nav-label { flex: 1; }
+.nav-badge {
+  background: var(--accent); color: #fff;
+  font-size: 11px; font-family: var(--mono);
+  padding: 1px 6px; border-radius: 10px;
+  font-weight: 600; min-width: 18px; text-align: center;
+}
+.nav-section {
+  padding: 16px 18px 6px;
+  font-size: 11px; font-weight: 600; letter-spacing: .08em;
+  color: var(--text3); text-transform: uppercase;
+  white-space: nowrap; overflow: hidden;
+}
+ 
+/* ── TOP BAR ── */
+.topbar {
+  display: flex; align-items: center; gap: 12px;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg2); position: sticky; top: 0; z-index: 10;
+}
+.topbar-title { font-size: 18px; font-weight: 700; flex: 1; }
+.search-wrap { position: relative; }
+.search-input {
+  background: var(--bg3); border: 1px solid var(--border);
+  color: var(--text); border-radius: 8px;
+  padding: 8px 12px 8px 36px; font-family: inherit;
+  font-size: 14px; width: 220px; outline: none;
+  transition: border-color .2s;
+}
+.search-input::placeholder { color: var(--text3); }
+.search-input:focus { border-color: var(--accent); }
+.search-icon {
+  position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+  color: var(--text3); font-size: 14px; pointer-events: none;
+}
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 16px; border-radius: 8px; border: none;
+  font-family: inherit; font-size: 14px; font-weight: 600;
+  cursor: pointer; transition: all .15s; white-space: nowrap;
+}
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: var(--accent2); transform: translateY(-1px); }
+.btn-ghost {
+  background: transparent; color: var(--text2);
+  border: 1px solid var(--border2);
+}
+.btn-ghost:hover { background: var(--bg3); color: var(--text); }
+.btn-danger { background: var(--danger); color: #fff; }
+.btn-danger:hover { opacity: .85; }
+.btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 6px; }
+ 
+/* ── PAGE CONTENT ── */
+.page { padding: 24px; display: none; }
+.page.active { display: block; }
+ 
+/* ── DASHBOARD ── */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 14px; margin-bottom: 24px;
+}
+.stat-card {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 18px;
+  position: relative; overflow: hidden;
+}
+.stat-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0;
+  height: 3px; background: var(--card-color, var(--accent));
+}
+.stat-label { font-size: 12px; color: var(--text2); font-weight: 500; margin-bottom: 8px; }
+.stat-value { font-size: 28px; font-weight: 700; color: var(--text); font-family: var(--mono); }
+.stat-sub { font-size: 12px; color: var(--text3); margin-top: 4px; }
+ 
+.section-title {
+  font-size: 15px; font-weight: 700; color: var(--text);
+  margin-bottom: 14px; display: flex; align-items: center; gap: 8px;
+}
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px; }
+.card {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 18px;
+}
+ 
+/* Progress bar */
+.progress-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.progress-label { font-size: 13px; color: var(--text2); min-width: 120px; }
+.progress-bar-wrap { flex: 1; height: 7px; background: var(--bg3); border-radius: 4px; overflow: hidden; }
+.progress-bar { height: 100%; border-radius: 4px; transition: width .6s; }
+.progress-count { font-size: 12px; color: var(--text3); font-family: var(--mono); min-width: 30px; text-align: right; }
+ 
+/* Donut chart */
+.donut-wrap { display: flex; align-items: center; gap: 20px; }
+.donut { position: relative; width: 100px; height: 100px; flex-shrink: 0; }
+.donut svg { transform: rotate(-90deg); }
+.donut-center {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.donut-pct { font-size: 20px; font-weight: 700; font-family: var(--mono); color: var(--text); }
+.donut-sub { font-size: 10px; color: var(--text3); }
+.legend { flex: 1; }
+.legend-item { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 13px; }
+.legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+ 
+/* ── NOTIFICATION BANNER ── */
+.notif-banner {
+  background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3);
+  border-radius: var(--radius2); padding: 12px 16px;
+  margin-bottom: 20px; display: none;
+}
+.notif-banner.show { display: block; }
+.notif-title { font-size: 13px; font-weight: 700; color: var(--danger); margin-bottom: 6px; }
+.notif-list { list-style: none; }
+.notif-list li { font-size: 13px; color: var(--text2); padding: 3px 0; display: flex; align-items: center; gap: 8px; }
+ 
+/* ── TASK LIST ── */
+.filter-bar {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 16px; flex-wrap: wrap;
+}
+.filter-select {
+  background: var(--bg3); border: 1px solid var(--border);
+  color: var(--text); border-radius: 8px;
+  padding: 7px 12px; font-family: inherit; font-size: 13px; outline: none;
+  cursor: pointer;
+}
+.filter-select:focus { border-color: var(--accent); }
+.filter-chip {
+  padding: 5px 12px; border-radius: 20px; border: 1px solid var(--border2);
+  font-size: 12px; font-weight: 600; cursor: pointer;
+  background: var(--bg3); color: var(--text2); transition: all .15s;
+}
+.filter-chip:hover, .filter-chip.active {
+  background: var(--accent); border-color: var(--accent); color: #fff;
+}
+ 
+/* ── TODO ITEM ── */
+.todo-list { display: flex; flex-direction: column; gap: 10px; }
+.todo-item {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 14px 16px;
+  display: flex; align-items: flex-start; gap: 12px;
+  transition: all .15s; position: relative;
+  overflow: hidden;
+}
+.todo-item::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+  width: 3px; background: var(--item-color, var(--accent));
+}
+.todo-item:hover { border-color: var(--border2); background: var(--bg3); }
+.todo-item.completed { opacity: .6; }
+.todo-item.overdue { border-color: rgba(239,68,68,0.3); }
+ 
+.todo-check {
+  width: 20px; height: 20px; border-radius: 50%;
+  border: 2px solid var(--border2); cursor: pointer;
+  flex-shrink: 0; transition: all .15s; margin-top: 2px;
+  display: flex; align-items: center; justify-content: center;
+  background: transparent;
+}
+.todo-check:hover { border-color: var(--success); }
+.todo-check.done { background: var(--success); border-color: var(--success); }
+.todo-check.progress { background: var(--info); border-color: var(--info); }
+.check-icon { color: #fff; font-size: 11px; font-weight: 700; display: none; }
+.todo-check.done .check-icon, .todo-check.progress .check-icon { display: block; }
+ 
+.todo-body { flex: 1; min-width: 0; }
+.todo-title {
+  font-size: 15px; font-weight: 600; color: var(--text);
+  margin-bottom: 4px; line-height: 1.4;
+}
+.completed .todo-title { text-decoration: line-through; color: var(--text3); }
+.todo-desc { font-size: 13px; color: var(--text2); margin-bottom: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.todo-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+ 
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 8px; border-radius: 20px; font-size: 11px; font-weight: 600;
+}
+.badge-cat { color: #fff; }
+.badge-priority-high   { background: rgba(239,68,68,0.15);  color: var(--danger); }
+.badge-priority-medium { background: rgba(245,158,11,0.15); color: var(--warning); }
+.badge-priority-low    { background: rgba(34,197,94,0.15);  color: var(--success); }
+.badge-status-pending    { background: rgba(100,100,140,0.2); color: var(--text2); }
+.badge-status-in-progress { background: rgba(59,130,246,0.15); color: var(--info); }
+.badge-status-completed  { background: rgba(34,197,94,0.15); color: var(--success); }
+ 
+.deadline-badge {
+  font-size: 11px; font-weight: 600; font-family: var(--mono);
+  padding: 2px 8px; border-radius: 20px;
+}
+.deadline-ok       { background: rgba(100,100,140,0.15); color: var(--text3); }
+.deadline-upcoming { background: rgba(99,102,241,0.15); color: #818CF8; }
+.deadline-soon     { background: rgba(245,158,11,0.15); color: var(--warning); }
+.deadline-today    { background: rgba(239,68,68,0.15);  color: var(--danger); }
+.deadline-overdue  { background: var(--danger); color: #fff; }
+ 
+.todo-actions { display: flex; gap: 6px; flex-shrink: 0; }
+.action-btn {
+  width: 30px; height: 30px; border-radius: 6px;
+  border: 1px solid var(--border); background: transparent;
+  color: var(--text3); cursor: pointer; display: flex;
+  align-items: center; justify-content: center; font-size: 14px;
+  transition: all .15s;
+}
+.action-btn:hover { background: var(--bg4); color: var(--text); border-color: var(--border2); }
+.action-btn.del:hover { background: rgba(239,68,68,0.1); color: var(--danger); border-color: rgba(239,68,68,0.3); }
+ 
+/* ── MODAL ── */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.6);
+  display: none; align-items: center; justify-content: center; z-index: 100;
+  backdrop-filter: blur(4px);
+}
+.modal-overlay.show { display: flex; }
+.modal {
+  background: var(--bg2); border: 1px solid var(--border2);
+  border-radius: 16px; padding: 28px; width: 520px; max-width: 95vw;
+  max-height: 90vh; overflow-y: auto;
+}
+.modal-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 24px;
+}
+.modal-title { font-size: 18px; font-weight: 700; }
+.modal-close {
+  width: 32px; height: 32px; border-radius: 8px;
+  border: 1px solid var(--border2); background: transparent;
+  color: var(--text2); cursor: pointer; font-size: 18px;
+  display: flex; align-items: center; justify-content: center;
+  transition: all .15s;
+}
+.modal-close:hover { background: var(--bg4); color: var(--text); }
+ 
+/* ── FORM ── */
+.form-group { margin-bottom: 16px; }
+.form-label { font-size: 13px; font-weight: 600; color: var(--text2); margin-bottom: 6px; display: block; }
+.form-input, .form-select, .form-textarea {
+  width: 100%; background: var(--bg3); border: 1px solid var(--border);
+  color: var(--text); border-radius: 8px;
+  padding: 10px 12px; font-family: inherit; font-size: 14px; outline: none;
+  transition: border-color .2s;
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--accent); }
+.form-textarea { resize: vertical; min-height: 80px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.form-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 24px; }
+.tag-input-wrap { display: flex; gap: 8px; }
+.tags-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.tag-chip {
+  padding: 3px 10px; background: var(--bg4); border-radius: 20px;
+  font-size: 12px; font-weight: 600; color: var(--text2);
+  display: flex; align-items: center; gap: 6px;
+}
+.tag-remove { cursor: pointer; color: var(--text3); font-size: 14px; }
+.tag-remove:hover { color: var(--danger); }
+ 
+/* ── SETTINGS ── */
+.settings-section { margin-bottom: 28px; }
+.settings-title { font-size: 15px; font-weight: 700; margin-bottom: 14px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+.settings-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 0; border-bottom: 1px solid var(--border);
+}
+.settings-label { font-size: 14px; font-weight: 500; }
+.settings-desc { font-size: 12px; color: var(--text2); margin-top: 2px; }
+.toggle {
+  width: 44px; height: 24px; background: var(--bg4);
+  border-radius: 12px; cursor: pointer; position: relative;
+  transition: background .2s; flex-shrink: 0; border: none;
+}
+.toggle.on { background: var(--accent); }
+.toggle::after {
+  content: ''; position: absolute; top: 3px; left: 3px;
+  width: 18px; height: 18px; background: #fff;
+  border-radius: 50%; transition: transform .2s;
+}
+.toggle.on::after { transform: translateX(20px); }
+ 
+/* Color picker for categories */
+.color-swatch {
+  width: 28px; height: 28px; border-radius: 6px; cursor: pointer;
+  border: 2px solid transparent; transition: border-color .15s;
+  flex-shrink: 0;
+}
+.color-swatch:hover { border-color: var(--text); }
+.cat-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 0; border-bottom: 1px solid var(--border);
+}
+.cat-info { flex: 1; }
+.cat-name { font-size: 14px; font-weight: 600; }
+.cat-count { font-size: 12px; color: var(--text3); }
+ 
+/* ── EMPTY STATE ── */
+.empty-state {
+  text-align: center; padding: 60px 20px;
+  color: var(--text3);
+}
+.empty-icon { font-size: 48px; margin-bottom: 12px; }
+.empty-text { font-size: 16px; font-weight: 600; color: var(--text2); margin-bottom: 6px; }
+.empty-sub { font-size: 13px; }
+ 
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--bg4); border-radius: 3px; }
+ 
+/* ── RESPONSIVE ── */
+@media (max-width: 768px) {
+  .sidebar { display: none; }
+  .grid-2 { grid-template-columns: 1fr; }
+  .form-row { grid-template-columns: 1fr; }
+}
+ 
+.lang-en .th { display: none; }
+.lang-th  .en { display: none; }
+ 
+.pulse { animation: pulse 2s infinite; }
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .5; }
+}
+.fade-in { animation: fadeIn .3s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+</style>
+</head>
+<body data-theme="dark">
+ 
+<!-- ───────────── APP SHELL ───────────── -->
+<div class="app" id="app">
+ 
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="logo">
+      <div class="logo-icon">✓</div>
+      <span class="nav-label">TODO LIST</span>
+    </div>
+ 
+    <nav class="nav">
+      <div class="nav-section nav-label">MAIN</div>
+      <div class="nav-item active" onclick="showPage('dashboard')" id="nav-dashboard">
+        <span class="nav-icon">📊</span>
+        <span class="nav-label"><span class="th">แดชบอร์ด</span><span class="en">Dashboard</span></span>
+      </div>
+      <div class="nav-item" onclick="showPage('todos')" id="nav-todos">
+        <span class="nav-icon">✅</span>
+        <span class="nav-label"><span class="th">งานทั้งหมด</span><span class="en">All Tasks</span></span>
+        <span class="nav-badge" id="badge-all">0</span>
+      </div>
+      <div class="nav-item" onclick="showPage('todos','pending')" id="nav-pending">
+        <span class="nav-icon">⏳</span>
+        <span class="nav-label"><span class="th">รอดำเนินการ</span><span class="en">Pending</span></span>
+        <span class="nav-badge" id="badge-pending">0</span>
+      </div>
+      <div class="nav-item" onclick="showPage('todos','in-progress')" id="nav-inprogress">
+        <span class="nav-icon">🔄</span>
+        <span class="nav-label"><span class="th">กำลังทำ</span><span class="en">In Progress</span></span>
+        <span class="nav-badge" id="badge-inprogress">0</span>
+      </div>
+      <div class="nav-item" onclick="showPage('todos','completed')" id="nav-completed">
+        <span class="nav-icon">🎉</span>
+        <span class="nav-label"><span class="th">เสร็จแล้ว</span><span class="en">Completed</span></span>
+      </div>
+ 
+      <div class="nav-section nav-label" style="margin-top:8px">CATEGORIES</div>
+      <div id="cat-nav-list"></div>
+ 
+      <div class="nav-section nav-label" style="margin-top:8px">SYSTEM</div>
+      <div class="nav-item" onclick="showPage('settings')" id="nav-settings">
+        <span class="nav-icon">⚙️</span>
+        <span class="nav-label"><span class="th">ตั้งค่า</span><span class="en">Settings</span></span>
+      </div>
+    </nav>
+  </aside>
+ 
+  <!-- MAIN -->
+  <main class="main">
+ 
+    <!-- TOP BAR -->
+    <div class="topbar">
+      <button class="btn btn-ghost btn-sm" onclick="toggleSidebar()" title="Toggle sidebar">☰</button>
+      <div class="topbar-title" id="topbar-title">แดชบอร์ด</div>
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input class="search-input" type="text" id="search-input"
+          placeholder="ค้นหางาน..." oninput="onSearch(this.value)">
+      </div>
+      <button class="btn btn-primary" onclick="openAddModal()">
+        + <span class="th">เพิ่มงาน</span><span class="en">Add Task</span>
+      </button>
+    </div>
+ 
+    <!-- ── DASHBOARD PAGE ── -->
+    <div class="page active fade-in" id="page-dashboard">
+      <div id="notif-banner" class="notif-banner">
+        <div class="notif-title">⚠️ <span class="th">งานที่ต้องให้ความสนใจ</span><span class="en">Tasks Needing Attention</span></div>
+        <ul class="notif-list" id="notif-list"></ul>
+      </div>
+ 
+      <div class="stats-grid" id="stats-grid"></div>
+ 
+      <div class="grid-2">
+        <div class="card">
+          <div class="section-title">📈 <span class="th">ความคืบหน้าตามหมวดหมู่</span><span class="en">Progress by Category</span></div>
+          <div id="cat-progress"></div>
+        </div>
+        <div class="card">
+          <div class="section-title">🎯 <span class="th">สถานะงานโดยรวม</span><span class="en">Overall Status</span></div>
+          <div class="donut-wrap">
+            <div class="donut">
+              <svg width="100" height="100" viewBox="0 0 100 100">
+                <circle id="donut-bg" cx="50" cy="50" r="40" fill="none" stroke-width="14"/>
+                <circle id="donut-completed" cx="50" cy="50" r="40" fill="none" stroke-width="14" stroke-dashoffset="0"/>
+                <circle id="donut-progress" cx="50" cy="50" r="40" fill="none" stroke-width="14" stroke-dashoffset="0"/>
+              </svg>
+              <div class="donut-center">
+                <div class="donut-pct" id="donut-pct">0%</div>
+                <div class="donut-sub"><span class="th">เสร็จ</span><span class="en">done</span></div>
+              </div>
+            </div>
+            <div class="legend">
+              <div class="legend-item"><div class="legend-dot" style="background:var(--success)"></div><span class="th">เสร็จแล้ว</span><span class="en">Completed</span> — <span id="leg-completed" style="font-family:var(--mono);font-size:12px;color:var(--text2)">0</span></div>
+              <div class="legend-item"><div class="legend-dot" style="background:var(--info)"></div><span class="th">กำลังทำ</span><span class="en">In Progress</span> — <span id="leg-progress" style="font-family:var(--mono);font-size:12px;color:var(--text2)">0</span></div>
+              <div class="legend-item"><div class="legend-dot" style="background:var(--text3)"></div><span class="th">รอดำเนินการ</span><span class="en">Pending</span> — <span id="leg-pending" style="font-family:var(--mono);font-size:12px;color:var(--text2)">0</span></div>
+              <div class="legend-item"><div class="legend-dot" style="background:var(--danger)"></div><span class="th">เกินกำหนด</span><span class="en">Overdue</span> — <span id="leg-overdue" style="font-family:var(--mono);font-size:12px;color:var(--text2)">0</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+ 
+      <div class="grid-2">
+        <div class="card">
+          <div class="section-title">⏰ <span class="th">งานใกล้ครบกำหนด</span><span class="en">Upcoming Deadlines</span></div>
+          <div id="upcoming-list"></div>
+        </div>
+        <div class="card">
+          <div class="section-title">✅ <span class="th">เสร็จล่าสุด</span><span class="en">Recently Completed</span></div>
+          <div id="recent-list"></div>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- ── TODOS PAGE ── -->
+    <div class="page fade-in" id="page-todos">
+      <div class="filter-bar">
+        <select class="filter-select" id="filter-status" onchange="loadTodos()">
+          <option value=""><span class="th">ทุกสถานะ</span></option>
+          <option value="pending">⏳ รอดำเนินการ / Pending</option>
+          <option value="in-progress">🔄 กำลังทำ / In Progress</option>
+          <option value="completed">✅ เสร็จแล้ว / Completed</option>
+        </select>
+        <select class="filter-select" id="filter-category" onchange="loadTodos()">
+          <option value="">📁 ทุกหมวดหมู่ / All Categories</option>
+        </select>
+        <select class="filter-select" id="filter-priority" onchange="loadTodos()">
+          <option value="">🎯 ทุกความสำคัญ / All Priority</option>
+          <option value="high">🔴 สูง / High</option>
+          <option value="medium">🟡 กลาง / Medium</option>
+          <option value="low">🟢 ต่ำ / Low</option>
+        </select>
+        <select class="filter-select" id="filter-sort" onchange="loadTodos()">
+          <option value="created">📅 ล่าสุด / Latest</option>
+          <option value="deadline">⏰ Deadline</option>
+          <option value="priority">🎯 ความสำคัญ / Priority</option>
+          <option value="alpha">🔤 A-Z</option>
+        </select>
+      </div>
+      <div id="todo-list" class="todo-list"></div>
+    </div>
+ 
+    <!-- ── SETTINGS PAGE ── -->
+    <div class="page fade-in" id="page-settings">
+      <div style="max-width:640px">
+ 
+        <div class="settings-section">
+          <div class="settings-title">🌐 <span class="th">ภาษา & ธีม</span><span class="en">Language & Theme</span></div>
+          <div class="settings-row">
+            <div>
+              <div class="settings-label"><span class="th">ภาษา</span><span class="en">Language</span></div>
+              <div class="settings-desc"><span class="th">ภาษาไทย / English</span><span class="en">Thai / English</span></div>
+            </div>
+            <div style="display:flex;gap:8px">
+              <button class="filter-chip" id="lang-th" onclick="setLang('th')">🇹🇭 ไทย</button>
+              <button class="filter-chip" id="lang-en" onclick="setLang('en')">🇺🇸 EN</button>
+            </div>
+          </div>
+          <div class="settings-row">
+            <div>
+              <div class="settings-label"><span class="th">ธีม</span><span class="en">Theme</span></div>
+              <div class="settings-desc"><span class="th">สว่าง / มืด</span><span class="en">Light / Dark</span></div>
+            </div>
+            <button class="toggle" id="theme-toggle" onclick="toggleTheme()"></button>
+          </div>
+        </div>
+ 
+        <div class="settings-section">
+          <div class="settings-title">🔔 <span class="th">การแจ้งเตือน</span><span class="en">Notifications</span></div>
+          <div class="settings-row">
+            <div>
+              <div class="settings-label"><span class="th">แจ้งเตือนล่วงหน้า</span><span class="en">Notify days before</span></div>
+              <div class="settings-desc"><span class="th">จำนวนวันก่อนครบกำหนด</span><span class="en">Days before deadline</span></div>
+            </div>
+            <select class="filter-select" id="notif-days" onchange="saveNotifDays(this.value)">
+              <option value="1">1 <span class="th">วัน</span><span class="en">day</span></option>
+              <option value="3" selected>3 <span class="th">วัน</span><span class="en">days</span></option>
+              <option value="7">7 <span class="th">วัน</span><span class="en">days</span></option>
+            </select>
+          </div>
+        </div>
+ 
+        <div class="settings-section">
+          <div class="settings-title">🏷️ <span class="th">จัดการหมวดหมู่</span><span class="en">Manage Categories</span></div>
+          <div id="cat-settings-list"></div>
+          <button class="btn btn-ghost btn-sm" style="margin-top:12px" onclick="openAddCatModal()">
+            + <span class="th">เพิ่มหมวดหมู่</span><span class="en">Add Category</span>
+          </button>
+        </div>
+ 
+      </div>
+    </div>
+ 
+  </main>
+</div>
+ 
+<!-- ───────────── ADD/EDIT TASK MODAL ───────────── -->
+<div class="modal-overlay" id="todo-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title">เพิ่มงานใหม่</div>
+      <button class="modal-close" onclick="closeModal('todo-modal')">✕</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label"><span class="en">Task Title</span> </label>
+      <input class="form-input" id="f-title" placeholder="">
+    </div>
+    <div class="form-group">
+      <label class="form-label"><span class="en">Description</span></label>
+      <textarea class="form-textarea" id="f-desc" placeholder=""></textarea>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label"><span class="en">Category</span></label>
+        <select class="form-select" id="f-category"></select>
+      </div>
+      <div class="form-group">
+        <label class="form-label"><span class="en">Priority</span></label>
+        <select class="form-select" id="f-priority">
+          <option value="high">🔴 High</option>
+          <option value="medium" selected>🟡 Medium</option>
+          <option value="low">🟢 Low</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label"><span class="en">Deadline</span></label>
+        <input class="form-input" id="f-deadline" type="datetime-local">
+      </div>
+      <div class="form-group">
+        <label class="form-label"><span class="en">Status</span></label>
+        <select class="form-select" id="f-status">
+          <option value="pending">⏳ pending</option>
+          <option value="in-progress">🔄 in-progress</option>
+          <option value="completed">✅ completed</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label"><span class="en">Tags</span></label>
+      <input class="form-input" id="f-tag-input" placeholder="" onkeydown="addTag(event)">
+      <div class="tags-list" id="f-tags-list"></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-ghost" onclick="closeModal('todo-modal')"><span class="th">ยกเลิก</span><span class="en">Cancel</span></button>
+      <button class="btn btn-primary" onclick="saveTodo()"><span class="th">บันทึก</span><span class="en">Save</span></button>
+    </div>
+  </div>
+</div>
+ 
+<!-- ───────────── ADD CATEGORY MODAL ───────────── -->
+<div class="modal-overlay" id="cat-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title"><span class="th">เพิ่ม/แก้ไขหมวดหมู่</span><span class="en">Add/Edit Category</span></div>
+      <button class="modal-close" onclick="closeModal('cat-modal')">✕</button>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label"><span class="th">ชื่อ (ไทย)</span><span class="en">Name (Thai)</span></label>
+        <input class="form-input" id="cn-name" placeholder="ชื่อหมวดหมู่">
+      </div>
+      <div class="form-group">
+        <label class="form-label"><span class="th">ชื่อ (อังกฤษ)</span><span class="en">Name (English)</span></label>
+        <input class="form-input" id="cn-nameEn" placeholder="Category name">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label"><span class="th">ไอคอน</span><span class="en">Icon</span></label>
+        <input class="form-input" id="cn-icon" placeholder="📌" maxlength="4">
+      </div>
+      <div class="form-group">
+        <label class="form-label"><span class="th">สี</span><span class="en">Color</span></label>
+        <div style="display:flex;align-items:center;gap:10px">
+          <input type="color" id="cn-color" value="#8B5CF6"
+            style="width:40px;height:40px;border-radius:8px;border:1px solid var(--border);background:transparent;cursor:pointer;padding:2px">
+          <input class="form-input" id="cn-color-hex" placeholder="#8B5CF6" style="flex:1"
+            oninput="syncColorHex(this.value)">
+        </div>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-ghost" onclick="closeModal('cat-modal')"><span class="th">ยกเลิก</span><span class="en">Cancel</span></button>
+      <button class="btn btn-primary" onclick="saveCategory()"><span class="th">บันทึก</span><span class="en">Save</span></button>
+    </div>
+  </div>
+</div>
+ 
+<script>
+const API = '';  // same-origin; change to 'http://localhost:3000' for dev
+let state = { todos:[], categories:[], settings:{language:'th',theme:'dark'}, editingId:null, editingCatId:null, searchQ:'', filterStatus:'' };
+ 
+// ──────────────────────────────────────────────
+//  BOOT
+// ──────────────────────────────────────────────
+async function boot() {
+  await loadSettings();
+  await loadCategories();
+  await loadDashboard();
+  await loadTodos();
+  applyLang(state.settings.language);
+  applyTheme(state.settings.theme);
+}
+ 
+// ──────────────────────────────────────────────
+//  API HELPERS
+// ──────────────────────────────────────────────
+async function api(path, opts={}) {
+  const r = await fetch(API + path, { headers:{'Content-Type':'application/json'}, ...opts });
+  return r.json();
+}
+const GET    = p        => api(p);
+const POST   = (p,b)   => api(p, {method:'POST',   body:JSON.stringify(b)});
+const PUT    = (p,b)   => api(p, {method:'PUT',    body:JSON.stringify(b)});
+const PATCH  = (p,b)   => api(p, {method:'PATCH',  body:JSON.stringify(b)});
+const DELETE = p        => api(p, {method:'DELETE'});
+ 
+// ──────────────────────────────────────────────
+//  SETTINGS
+// ──────────────────────────────────────────────
+async function loadSettings() {
+  const r = await GET('/api/settings');
+  if (r.success) state.settings = r.data;
+}
+function setLang(lang) {
+  state.settings.language = lang;
+  PUT('/api/settings', {language: lang});
+  applyLang(lang);
+}
+function applyLang(lang) {
+  document.getElementById('app').className = lang === 'th' ? 'app lang-th' : 'app lang-en';
+  document.getElementById('lang-th').classList.toggle('active', lang === 'th');
+  document.getElementById('lang-en').classList.toggle('active', lang === 'en');
+  document.getElementById('search-input').placeholder = lang === 'th' ? 'ค้นหางาน...' : 'Search tasks...';
+}
+function toggleTheme() {
+  const t = state.settings.theme === 'dark' ? 'light' : 'dark';
+  state.settings.theme = t;
+  PUT('/api/settings', {theme: t});
+  applyTheme(t);
+}
+function applyTheme(theme) {
+  document.body.dataset.theme = theme;
+  const tog = document.getElementById('theme-toggle');
+  tog.classList.toggle('on', theme === 'light');
+}
+async function saveNotifDays(v) {
+  state.settings.notificationDays = +v;
+  await PUT('/api/settings', {notificationDays: +v});
+  loadDashboard();
+}
+ 
+// ──────────────────────────────────────────────
+//  CATEGORIES
+// ──────────────────────────────────────────────
+async function loadCategories() {
+  const r = await GET('/api/categories');
+  if (!r.success) return;
+  state.categories = r.data;
+  renderCatNav();
+  renderCatSelects();
+  renderCatSettings();
+}
+function getCat(id) { return state.categories.find(c => c.id === id) || {name:'?',color:'#888',icon:'📌'}; }
+function renderCatNav() {
+  const lang = state.settings.language;
+  const el = document.getElementById('cat-nav-list');
+  el.innerHTML = state.categories.map(c => `
+    <div class="nav-item" onclick="filterByCat('${c.id}')">
+      <span class="nav-icon" style="color:${c.color}">${c.icon}</span>
+      <span class="nav-label" style="overflow:hidden;text-overflow:ellipsis">${lang==='th'?c.name:c.nameEn}</span>
+      <span class="nav-badge" style="background:${c.color}" id="badge-cat-${c.id}">0</span>
+    </div>`).join('');
+}
+function renderCatSelects() {
+  const lang = state.settings.language;
+  ['f-category','filter-category'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const cur = el.value;
+    el.innerHTML = id === 'filter-category'
+      ? '<option value="">📁 ' + (lang==='th'?'ทุกหมวดหมู่':'All Categories') + '</option>'
+      : '';
+    state.categories.forEach(c => {
+      const o = document.createElement('option');
+      o.value = c.id;
+      o.textContent = c.icon + ' ' + (lang==='th'?c.name:c.nameEn);
+      el.appendChild(o);
+    });
+    if (cur) el.value = cur;
+  });
+}
+function renderCatSettings() {
+  const lang = state.settings.language;
+  const el = document.getElementById('cat-settings-list');
+  el.innerHTML = state.categories.map(c => `
+    <div class="cat-row">
+      <input type="color" class="color-swatch" value="${c.color}" title="เปลี่ยนสี"
+        onchange="quickUpdateCatColor('${c.id}', this.value)" style="background:${c.color}">
+      <span style="font-size:20px">${c.icon}</span>
+      <div class="cat-info">
+        <div class="cat-name">${lang==='th'?c.name:c.nameEn}</div>
+        <div class="cat-count">${state.todos.filter(t=>t.categoryId===c.id).length} tasks</div>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="openEditCatModal('${c.id}')">✏️</button>
+    </div>`).join('');
+}
+async function quickUpdateCatColor(id, color) {
+  await PUT('/api/categories/' + id, {color});
+  await loadCategories();
+  loadTodos();
+  loadDashboard();
+}
+function openAddCatModal() {
+  state.editingCatId = null;
+  document.getElementById('cn-name').value = '';
+  document.getElementById('cn-nameEn').value = '';
+  document.getElementById('cn-icon').value = '📌';
+  document.getElementById('cn-color').value = '#8B5CF6';
+  document.getElementById('cn-color-hex').value = '#8B5CF6';
+  document.getElementById('cat-modal').classList.add('show');
+}
+function openEditCatModal(id) {
+  state.editingCatId = id;
+  const c = getCat(id);
+  document.getElementById('cn-name').value = c.name;
+  document.getElementById('cn-nameEn').value = c.nameEn;
+  document.getElementById('cn-icon').value = c.icon;
+  document.getElementById('cn-color').value = c.color;
+  document.getElementById('cn-color-hex').value = c.color;
+  document.getElementById('cat-modal').classList.add('show');
+}
+function syncColorHex(v) {
+  if (/^#[0-9A-Fa-f]{6}$/.test(v)) document.getElementById('cn-color').value = v;
+}
+async function saveCategory() {
+  const payload = {
+    name: document.getElementById('cn-name').value.trim(),
+    nameEn: document.getElementById('cn-nameEn').value.trim(),
+    icon: document.getElementById('cn-icon').value.trim() || '📌',
+    color: document.getElementById('cn-color').value,
+  };
+  if (!payload.name) return alert('กรุณาใส่ชื่อหมวดหมู่');
+  if (state.editingCatId) await PUT('/api/categories/'+state.editingCatId, payload);
+  else await POST('/api/categories', payload);
+  closeModal('cat-modal');
+  await loadCategories();
+  loadDashboard();
+  loadTodos();
+}
+ 
+// ──────────────────────────────────────────────
+//  DASHBOARD
+// ──────────────────────────────────────────────
+async function loadDashboard() {
+  const r = await GET('/api/dashboard');
+  if (!r.success) return;
+  const d = r.data;
+  const lang = state.settings.language;
+ 
+  // Stats cards
+  const cards = [
+    {label: lang==='th'?'งานทั้งหมด':'Total Tasks',    value: d.summary.total,          color:'var(--accent)',  sub:'tasks'},
+    {label: lang==='th'?'เสร็จแล้ว':'Completed',       value: d.summary.completed,       color:'var(--success)', sub: d.summary.completionRate+'%'},
+    {label: lang==='th'?'กำลังทำ':'In Progress',       value: d.summary.inProgress,      color:'var(--info)',    sub:'tasks'},
+    {label: lang==='th'?'รอดำเนินการ':'Pending',        value: d.summary.pending,         color:'#A78BFA',        sub:'tasks'},
+    {label: lang==='th'?'ครบกำหนดวันนี้':'Due Today',   value: d.summary.dueToday,        color:'var(--warning)', sub:'⚡'},
+    {label: lang==='th'?'เกินกำหนด':'Overdue',         value: d.summary.overdue,         color:'var(--danger)',  sub: d.summary.overdue>0?'❗':'✓'},
+  ];
+  document.getElementById('stats-grid').innerHTML = cards.map(c => `
+    <div class="stat-card" style="--card-color:${c.color}">
+      <div class="stat-label">${c.label}</div>
+      <div class="stat-value">${c.value}</div>
+      <div class="stat-sub">${c.sub}</div>
+    </div>`).join('');
+ 
+  // Category badges in sidebar
+  d.byCategory.forEach(c => {
+    const el = document.getElementById('badge-cat-'+c.id);
+    if (el) el.textContent = c.count;
+  });
+  const allBadge = document.getElementById('badge-all');
+  if (allBadge) allBadge.textContent = d.summary.total;
+  const pendBadge = document.getElementById('badge-pending');
+  if (pendBadge) pendBadge.textContent = d.summary.pending;
+  const ipBadge = document.getElementById('badge-inprogress');
+  if (ipBadge) ipBadge.textContent = d.summary.inProgress;
+ 
+  // Category progress bars
+  document.getElementById('cat-progress').innerHTML = d.byCategory.map(c => {
+    const pct = c.count ? Math.round((c.completed/c.count)*100) : 0;
+    return `<div class="progress-row">
+      <div class="progress-label" style="color:${c.color}">${c.icon} ${lang==='th'?c.name:c.nameEn}</div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar" style="width:${pct}%;background:${c.color}"></div>
+      </div>
+      <div class="progress-count">${c.completed}/${c.count}</div>
+    </div>`;
+  }).join('') || '<div style="color:var(--text3);font-size:13px">ยังไม่มีงาน</div>';
+ 
+  // Donut
+  const total = d.summary.total || 1;
+  const circ  = 2 * Math.PI * 40;
+  const pctC  = (d.summary.completed / total);
+  const pctP  = (d.summary.inProgress / total);
+  document.getElementById('donut-bg').style.stroke = 'var(--bg4)';
+  document.getElementById('donut-bg').setAttribute('stroke-dasharray', `${circ} ${circ}`);
+  const doneArc = circ * pctC;
+  document.getElementById('donut-completed').setAttribute('stroke','var(--success)');
+  document.getElementById('donut-completed').setAttribute('stroke-dasharray', `${doneArc} ${circ-doneArc}`);
+  const progStart = circ - doneArc;
+  const progArc = circ * pctP;
+  document.getElementById('donut-progress').setAttribute('stroke','var(--info)');
+  document.getElementById('donut-progress').setAttribute('stroke-dasharray', `${progArc} ${circ-progArc}`);
+  document.getElementById('donut-progress').setAttribute('stroke-dashoffset', -doneArc);
+  document.getElementById('donut-pct').textContent = d.summary.completionRate + '%';
+  document.getElementById('leg-completed').textContent = d.summary.completed;
+  document.getElementById('leg-progress').textContent  = d.summary.inProgress;
+  document.getElementById('leg-pending').textContent   = d.summary.pending;
+  document.getElementById('leg-overdue').textContent   = d.summary.overdue;
+ 
+  // Upcoming
+  document.getElementById('upcoming-list').innerHTML = d.upcoming.length
+    ? d.upcoming.map(t => {
+        const cat = getCat(t.categoryId);
+        return `<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)">
+          <span style="color:${cat.color};font-size:18px">${cat.icon}</span>
+          <div style="flex:1;min-width:0">
+            <div style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${t.title}</div>
+            <div style="font-size:11px;color:var(--text3)">${fmtDate(t.deadline)}</div>
+          </div>
+          <span class="deadline-badge deadline-${t.deadlineStatus}">${deadlineLabel(t.deadlineStatus, lang)}</span>
+        </div>`;
+      }).join('')
+    : '<div style="color:var(--text3);font-size:13px;padding:12px 0">ไม่มีงานที่ใกล้ครบกำหนด</div>';
+ 
+  // Recent completed
+  document.getElementById('recent-list').innerHTML = d.recentCompleted.length
+    ? d.recentCompleted.map(t => `
+        <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)">
+          <span style="color:var(--success);font-size:18px">✅</span>
+          <div style="flex:1;min-width:0">
+            <div style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-decoration:line-through;color:var(--text2)">${t.title}</div>
+            <div style="font-size:11px;color:var(--text3)">${fmtDate(t.completedAt)}</div>
+          </div>
+        </div>`).join('')
+    : '<div style="color:var(--text3);font-size:13px;padding:12px 0">ยังไม่มีงานที่เสร็จ</div>';
+ 
+  // Notification banner
+  const urgent = d.upcoming.filter(t => ['overdue','today','soon'].includes(t.deadlineStatus));
+  const banner = document.getElementById('notif-banner');
+  const list   = document.getElementById('notif-list');
+  if (urgent.length) {
+    banner.classList.add('show');
+    list.innerHTML = urgent.map(t => `
+      <li><span class="deadline-badge deadline-${t.deadlineStatus}">${deadlineLabel(t.deadlineStatus,lang)}</span> ${t.title} — ${fmtDate(t.deadline)}</li>
+    `).join('');
+  } else {
+    banner.classList.remove('show');
+  }
+}
+ 
+// ──────────────────────────────────────────────
+//  TODOS
+// ──────────────────────────────────────────────
+async function loadTodos() {
+  const status   = document.getElementById('filter-status')?.value   || state.filterStatus || '';
+  const catId    = document.getElementById('filter-category')?.value || '';
+  const priority = document.getElementById('filter-priority')?.value || '';
+  const sort     = document.getElementById('filter-sort')?.value     || 'created';
+  let url = `/api/todos?sort=${sort}`;
+  if (status)   url += `&status=${status}`;
+  if (catId)    url += `&categoryId=${catId}`;
+  if (priority) url += `&priority=${priority}`;
+  if (state.searchQ) url += `&search=${encodeURIComponent(state.searchQ)}`;
+  const r = await GET(url);
+  if (!r.success) return;
+  state.todos = r.data;
+  renderTodos(state.todos);
+  renderCatSettings();
+}
+function renderTodos(todos) {
+  const lang = state.settings.language;
+  const el = document.getElementById('todo-list');
+  if (!todos.length) {
+    el.innerHTML = `<div class="empty-state">
+      <div class="empty-icon">📭</div>
+      <div class="empty-text">${lang==='th'?'ไม่มีงานในขณะนี้':'No tasks found'}</div>
+      <div class="empty-sub">${lang==='th'?'กด "+ เพิ่มงาน" เพื่อเริ่มต้น':'Click "+ Add Task" to get started'}</div>
+    </div>`;
+    return;
+  }
+  el.innerHTML = todos.map(t => {
+    const cat = getCat(t.categoryId);
+    const prioClass = `badge-priority-${t.priority}`;
+    const statusClass = `badge-status-${t.status}`;
+    const checkClass = t.status === 'completed' ? 'done' : t.status === 'in-progress' ? 'progress' : '';
+    const checkIcon  = t.status === 'completed' ? '✓' : t.status === 'in-progress' ? '▶' : '';
+    return `<div class="todo-item ${t.status === 'completed' ? 'completed' : ''} ${t.deadlineStatus === 'overdue' && t.status !== 'completed' ? 'overdue' : ''} fade-in"
+        style="--item-color:${cat.color}">
+      <button class="todo-check ${checkClass}" onclick="cycleStatus('${t.id}')" title="Cycle status">
+        <span class="check-icon">${checkIcon}</span>
+      </button>
+      <div class="todo-body">
+        <div class="todo-title">${escHtml(t.title)}</div>
+        ${t.description ? `<div class="todo-desc">${escHtml(t.description)}</div>` : ''}
+        <div class="todo-meta">
+          <span class="badge badge-cat" style="background:${cat.color}">${cat.icon} ${lang==='th'?cat.name:cat.nameEn}</span>
+          <span class="badge ${prioClass}">${prioLabel(t.priority, lang)}</span>
+          <span class="badge ${statusClass}">${statusLabel(t.status, lang)}</span>
+          ${t.deadline ? `<span class="deadline-badge deadline-${t.deadlineStatus || 'ok'}">📅 ${fmtDate(t.deadline)} · ${deadlineLabel(t.deadlineStatus, lang)}</span>` : ''}
+          ${t.tags.map(tag => `<span class="badge" style="background:var(--bg4);color:var(--text2)">#${escHtml(tag)}</span>`).join('')}
+        </div>
+      </div>
+      <div class="todo-actions">
+        <button class="action-btn" onclick="openEditModal('${t.id}')" title="Edit">✏️</button>
+        <button class="action-btn del" onclick="deleteTodo('${t.id}')" title="Delete">🗑️</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+async function cycleStatus(id) {
+  await PATCH('/api/todos/'+id+'/status', {});
+  loadTodos(); loadDashboard();
+}
+async function deleteTodo(id) {
+  if (!confirm(state.settings.language === 'th' ? 'ลบงานนี้?' : 'Delete this task?')) return;
+  await DELETE('/api/todos/'+id);
+  loadTodos(); loadDashboard();
+}
+function filterByCat(id) {
+  showPage('todos');
+  const sel = document.getElementById('filter-category');
+  if (sel) sel.value = id;
+  loadTodos();
+}
+function onSearch(q) {
+  state.searchQ = q;
+  clearTimeout(onSearch._t);
+  onSearch._t = setTimeout(() => {
+    if (document.getElementById('page-todos').classList.contains('active')) loadTodos();
+    else { showPage('todos'); loadTodos(); }
+  }, 280);
+}
+ 
+// ──────────────────────────────────────────────
+//  ADD / EDIT MODAL
+// ──────────────────────────────────────────────
+let modalTags = [];
+function openAddModal() {
+  state.editingId = null;
+  modalTags = [];
+  document.getElementById('f-title').value = '';
+  document.getElementById('f-desc').value  = '';
+  document.getElementById('f-category').value = state.categories[0]?.id || 'other';
+  document.getElementById('f-priority').value  = 'medium';
+  document.getElementById('f-status').value    = 'pending';
+  document.getElementById('f-deadline').value  = '';
+  document.getElementById('f-tag-input').value = '';
+  renderModalTags();
+  const lang = state.settings.language;
+  document.getElementById('modal-title').textContent = lang==='th'?'เพิ่มงานใหม่':'Add New Task';
+  document.getElementById('todo-modal').classList.add('show');
+  setTimeout(() => document.getElementById('f-title').focus(), 100);
+}
+async function openEditModal(id) {
+  const r = await GET('/api/todos/'+id);
+  if (!r.success) return;
+  const t = r.data;
+  state.editingId = id;
+  modalTags = [...t.tags];
+  document.getElementById('f-title').value    = t.title;
+  document.getElementById('f-desc').value     = t.description || '';
+  document.getElementById('f-category').value = t.categoryId;
+  document.getElementById('f-priority').value = t.priority;
+  document.getElementById('f-status').value   = t.status;
+  document.getElementById('f-deadline').value = t.deadline ? t.deadline.slice(0,16) : '';
+  document.getElementById('f-tag-input').value = '';
+  renderModalTags();
+  const lang = state.settings.language;
+  document.getElementById('modal-title').textContent = lang==='th'?'แก้ไขงาน':'Edit Task';
+  document.getElementById('todo-modal').classList.add('show');
+}
+async function saveTodo() {
+  // flush any text still in the tag input before saving
+  const pendingTag = document.getElementById('f-tag-input').value.trim().replace(/^#/,'');
+  if (pendingTag && !modalTags.includes(pendingTag)) {
+    modalTags.push(pendingTag);
+    document.getElementById('f-tag-input').value = '';
+    renderModalTags();
+  }
+  const title = document.getElementById('f-title').value.trim();
+  if (!title) { document.getElementById('f-title').focus(); return; }
+  const payload = {
+    title,
+    description: document.getElementById('f-desc').value.trim(),
+    categoryId:  document.getElementById('f-category').value,
+    priority:    document.getElementById('f-priority').value,
+    status:      document.getElementById('f-status').value,
+    deadline:    document.getElementById('f-deadline').value ? new Date(document.getElementById('f-deadline').value).toISOString() : null,
+    tags: [...modalTags],
+  };
+  if (state.editingId) await PUT('/api/todos/'+state.editingId, payload);
+  else await POST('/api/todos', payload);
+  closeModal('todo-modal');
+  loadTodos(); loadDashboard();
+}
+function addTag(e) { if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); addTagBtn(); } }
+function addTagBtn() {
+  const v = document.getElementById('f-tag-input').value.trim().replace(/^#/,'');
+  if (v && !modalTags.includes(v)) { modalTags.push(v); renderModalTags(); }
+  document.getElementById('f-tag-input').value = '';
+}
+function removeTag(t) { modalTags = modalTags.filter(x=>x!==t); renderModalTags(); }
+function renderModalTags() {
+  document.getElementById('f-tags-list').innerHTML = modalTags.map(t =>
+    `<span class="tag-chip">#${escHtml(t)}<span class="tag-remove" onclick="removeTag('${escHtml(t)}')">×</span></span>`
+  ).join('');
+}
+ 
+// ──────────────────────────────────────────────
+//  NAVIGATION
+// ──────────────────────────────────────────────
+function showPage(name, filterStatus='') {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const navEl = document.getElementById('nav-'+name) || document.getElementById('nav-'+name);
+  if (navEl) navEl.classList.add('active');
+  const titles = { dashboard: {th:'แดชบอร์ด',en:'Dashboard'}, todos: {th:'งานทั้งหมด',en:'All Tasks'}, settings: {th:'ตั้งค่า',en:'Settings'} };
+  const lang = state.settings.language;
+  document.getElementById('topbar-title').textContent = (titles[name]||{th:name,en:name})[lang];
+  if (filterStatus && document.getElementById('filter-status'))
+    document.getElementById('filter-status').value = filterStatus;
+  state.filterStatus = filterStatus;
+  if (name === 'todos') loadTodos();
+  if (name === 'dashboard') loadDashboard();
+  if (name === 'settings') { renderCatSettings(); syncSettingsUI(); }
+}
+function syncSettingsUI() {
+  document.getElementById('theme-toggle').classList.toggle('on', state.settings.theme === 'light');
+  const nd = document.getElementById('notif-days');
+  if (nd) nd.value = state.settings.notificationDays || 3;
+}
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('collapsed');
+}
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+ 
+// ──────────────────────────────────────────────
+//  LABEL HELPERS
+// ──────────────────────────────────────────────
+function prioLabel(p, lang) {
+  const m = {high:{th:'🔴 สูง',en:'🔴 High'}, medium:{th:'🟡 กลาง',en:'🟡 Medium'}, low:{th:'🟢 ต่ำ',en:'🟢 Low'}};
+  return (m[p]||{})[lang] || p;
+}
+function statusLabel(s, lang) {
+  const m = {'pending':{th:'⏳ รอ',en:'⏳ Pending'},'in-progress':{th:'🔄 กำลังทำ',en:'🔄 In Progress'},'completed':{th:'✅ เสร็จ',en:'✅ Done'}};
+  return (m[s]||{})[lang] || s;
+}
+function deadlineLabel(s, lang) {
+  const m = {ok:{th:'ปกติ',en:'OK'}, upcoming:{th:'ใกล้แล้ว',en:'Upcoming'}, soon:{th:'เร่งด่วน',en:'Due Soon'}, today:{th:'วันนี้!',en:'Today!'}, overdue:{th:'เกินกำหนด',en:'Overdue'}, null:{th:'-',en:'-'}};
+  return (m[s]||m.null)[lang];
+}
+function fmtDate(iso) {
+  if (!iso) return '-';
+  return new Date(iso).toLocaleString(state.settings.language === 'th' ? 'th-TH' : 'en-US', {dateStyle:'medium', timeStyle:'short'});
+}
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+ 
+// close modal on overlay click
+document.querySelectorAll('.modal-overlay').forEach(el => {
+  el.addEventListener('click', e => { if (e.target === el) closeModal(el.id); });
+});
+ 
+// ──────────────────────────────────────────────
+//  START
+// ──────────────────────────────────────────────
+boot();
+</script>
+</body>
+</html>
+ 
